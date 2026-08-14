@@ -1,0 +1,18 @@
+{
+    "id": "mcp",
+    "name": "MCP",
+    "author": "Joanfo",
+    "version": "1.0.0",
+    "description": "Allows the use of LLM MCP",
+    "category": "plugin",
+    "url": null,
+    "update_url": null,
+    "namespace": "Joanfo\\Mcp",
+    "class": "McpPlugin",
+    "panels": [
+        "admin",
+        "server"
+    ],
+    "panel_version": null,
+    "composer_packages": null
+}

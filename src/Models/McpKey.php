@@ -1,0 +1,93 @@
+<?php
+
+namespace Joanfo\Mcp\Models;
+
+use App\Models\Server;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+
+/**
+ * @property int $id
+ * @property int $server_id
+ * @property int $user_id
+ * @property string $name
+ * @property string $identifier
+ * @property string $token
+ * @property string[] $scopes
+ * @property string[]|null $allowed_ips
+ * @property Carbon|null $last_used_at
+ * @property Carbon|null $expires_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Server $server
+ * @property-read User $user
+ *
+ * @method static Builder<static>|McpKey query()
+ */
+class McpKey extends Model
+{
+    protected $table = 'mcp_keys';
+
+    protected $fillable = [
+        'server_id',
+        'user_id',
+        'name',
+        'identifier',
+        'token',
+        'scopes',
+        'allowed_ips',
+        'expires_at',
+    ];
+
+    protected $hidden = ['token'];
+
+    protected function casts(): array
+    {
+        return [
+            'server_id' => 'int',
+            'user_id' => 'int',
+            'scopes' => 'array',
+            'allowed_ips' => 'array',
+            'last_used_at' => 'datetime',
+            'expires_at' => 'datetime',
+        ];
+    }
+
+    public function server(): BelongsTo
+    {
+        return $this->belongsTo(Server::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function isExpired(): bool
+    {
+        return $this->expires_at !== null && $this->expires_at->isPast();
+    }
+
+    public function allowsIp(?string $ip): bool
+    {
+        if (empty($this->allowed_ips)) {
+            return true;
+        }
+
+        return $ip !== null && in_array($ip, $this->allowed_ips, true);
+    }
+
+    /** @return string[] */
+    public function scopeList(): array
+    {
+        return array_values(array_filter((array) $this->scopes, 'is_string'));
+    }
+
+    public function hasScope(string $scope): bool
+    {
+        return in_array($scope, $this->scopeList(), true);
+    }
+}
