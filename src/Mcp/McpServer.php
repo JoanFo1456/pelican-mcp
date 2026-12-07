@@ -1,6 +1,6 @@
 <?php
 
-namespace Joanfo\Mcp\Mcp;
+namespace JoanFo\Mcp\Mcp;
 
 use Illuminate\Support\Facades\Log;
 use Throwable;

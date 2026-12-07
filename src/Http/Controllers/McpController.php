@@ -1,12 +1,12 @@
 <?php
 
-namespace Joanfo\Mcp\Http\Controllers;
+namespace JoanFo\Mcp\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Joanfo\Mcp\Mcp\McpContext;
-use Joanfo\Mcp\Mcp\McpServer;
+use JoanFo\Mcp\Mcp\McpContext;
+use JoanFo\Mcp\Mcp\McpServer;
 
 class McpController
 {

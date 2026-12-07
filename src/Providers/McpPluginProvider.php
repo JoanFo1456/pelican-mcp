@@ -1,6 +1,6 @@
 <?php
 
-namespace Joanfo\Mcp\Providers;
+namespace JoanFo\Mcp\Providers;
 
 use App\Enums\TabPosition;
 use App\Filament\Admin\Resources\Servers\Pages\EditServer;
@@ -13,12 +13,12 @@ use Filament\Schemas\Components\Text;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\ServiceProvider;
-use Joanfo\Mcp\Filament\Server\Resources\McpKeys\McpKeyResource;
-use Joanfo\Mcp\Http\Controllers\McpController;
-use Joanfo\Mcp\Http\Middleware\AuthenticateMcpKey;
-use Joanfo\Mcp\Mcp\ToolRegistry;
-use Joanfo\Mcp\Models\McpKey;
-use Joanfo\Mcp\Models\McpServerSetting;
+use JoanFo\Mcp\Filament\Server\Resources\McpKeys\McpKeyResource;
+use JoanFo\Mcp\Http\Controllers\McpController;
+use JoanFo\Mcp\Http\Middleware\AuthenticateMcpKey;
+use JoanFo\Mcp\Mcp\ToolRegistry;
+use JoanFo\Mcp\Models\McpKey;
+use JoanFo\Mcp\Models\McpServerSetting;
 
 class McpPluginProvider extends ServiceProvider
 {

@@ -1,6 +1,6 @@
 <?php
 
-namespace Joanfo\Mcp\Models;
+namespace JoanFo\Mcp\Models;
 
 use App\Models\Server;
 use App\Models\User;

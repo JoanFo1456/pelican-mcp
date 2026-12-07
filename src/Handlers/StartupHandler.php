@@ -1,6 +1,6 @@
 <?php
 
-namespace Joanfo\Mcp\Handlers;
+namespace JoanFo\Mcp\Handlers;
 
 use App\Enums\SubuserPermission;
 use App\Facades\Activity;
@@ -8,9 +8,9 @@ use App\Models\EggVariable;
 use App\Models\ServerVariable;
 use App\Services\Servers\StartupCommandService;
 use Illuminate\Support\Facades\Validator;
-use Joanfo\Mcp\Mcp\McpContext;
-use Joanfo\Mcp\Mcp\McpTool;
-use Joanfo\Mcp\Mcp\McpToolException;
+use JoanFo\Mcp\Mcp\McpContext;
+use JoanFo\Mcp\Mcp\McpTool;
+use JoanFo\Mcp\Mcp\McpToolException;
 
 class StartupHandler extends Handler
 {

@@ -1,6 +1,6 @@
 <?php
 
-namespace Joanfo\Mcp;
+namespace JoanFo\Mcp;
 
 use Filament\Contracts\Plugin;
 use Filament\Panel;
@@ -20,7 +20,7 @@ class McpPlugin implements Plugin
 
         $panel->discoverResources(
             plugin_path($this->getId(), 'src/Filament/Server/Resources'),
-            'Joanfo\\Mcp\\Filament\\Server\\Resources',
+            'JoanFo\\Mcp\\Filament\\Server\\Resources',
         );
     }
 

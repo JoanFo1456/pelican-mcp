@@ -1,15 +1,15 @@
 <?php
 
-namespace Joanfo\Mcp\Mcp;
+namespace JoanFo\Mcp\Mcp;
 
-use Joanfo\Mcp\Handlers\BackupHandler;
-use Joanfo\Mcp\Handlers\DatabaseHandler;
-use Joanfo\Mcp\Handlers\FileHandler;
-use Joanfo\Mcp\Handlers\Handler;
-use Joanfo\Mcp\Handlers\NetworkHandler;
-use Joanfo\Mcp\Handlers\ScheduleHandler;
-use Joanfo\Mcp\Handlers\ServerHandler;
-use Joanfo\Mcp\Handlers\StartupHandler;
+use JoanFo\Mcp\Handlers\BackupHandler;
+use JoanFo\Mcp\Handlers\DatabaseHandler;
+use JoanFo\Mcp\Handlers\FileHandler;
+use JoanFo\Mcp\Handlers\Handler;
+use JoanFo\Mcp\Handlers\NetworkHandler;
+use JoanFo\Mcp\Handlers\ScheduleHandler;
+use JoanFo\Mcp\Handlers\ServerHandler;
+use JoanFo\Mcp\Handlers\StartupHandler;
 
 class ToolRegistry
 {

@@ -1,6 +1,6 @@
 <?php
 
-namespace Joanfo\Mcp\Filament\Server\Resources\McpKeys;
+namespace JoanFo\Mcp\Filament\Server\Resources\McpKeys;
 
 use App\Models\Server;
 use App\Traits\Filament\CanCustomizePages;
@@ -18,11 +18,11 @@ use Filament\Resources\Resource;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Support\HtmlString;
-use Joanfo\Mcp\Filament\Server\Resources\McpKeys\Pages\ListMcpKeys;
-use Joanfo\Mcp\Mcp\ToolRegistry;
-use Joanfo\Mcp\Models\McpKey;
-use Joanfo\Mcp\Models\McpServerSetting;
-use Joanfo\Mcp\Services\McpKeyService;
+use JoanFo\Mcp\Filament\Server\Resources\McpKeys\Pages\ListMcpKeys;
+use JoanFo\Mcp\Mcp\ToolRegistry;
+use JoanFo\Mcp\Models\McpKey;
+use JoanFo\Mcp\Models\McpServerSetting;
+use JoanFo\Mcp\Services\McpKeyService;
 
 class McpKeyResource extends Resource
 {

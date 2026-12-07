@@ -1,6 +1,6 @@
 <?php
 
-namespace Joanfo\Mcp\Handlers;
+namespace JoanFo\Mcp\Handlers;
 
 use App\Enums\ServerState;
 use App\Enums\SubuserPermission;
@@ -11,9 +11,9 @@ use App\Services\Backups\DeleteBackupService;
 use App\Services\Backups\DownloadLinkService;
 use App\Services\Backups\InitiateBackupService;
 use Exception;
-use Joanfo\Mcp\Mcp\McpContext;
-use Joanfo\Mcp\Mcp\McpTool;
-use Joanfo\Mcp\Mcp\McpToolException;
+use JoanFo\Mcp\Mcp\McpContext;
+use JoanFo\Mcp\Mcp\McpTool;
+use JoanFo\Mcp\Mcp\McpToolException;
 
 class BackupHandler extends Handler
 {

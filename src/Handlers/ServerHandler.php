@@ -1,6 +1,6 @@
 <?php
 
-namespace Joanfo\Mcp\Handlers;
+namespace JoanFo\Mcp\Handlers;
 
 use App\Enums\SubuserPermission;
 use App\Facades\Activity;
@@ -10,9 +10,9 @@ use App\Repositories\Daemon\DaemonServerRepository;
 use App\Services\Servers\ReinstallServerService;
 use App\Services\Servers\StartupCommandService;
 use Exception;
-use Joanfo\Mcp\Mcp\McpContext;
-use Joanfo\Mcp\Mcp\McpTool;
-use Joanfo\Mcp\Mcp\McpToolException;
+use JoanFo\Mcp\Mcp\McpContext;
+use JoanFo\Mcp\Mcp\McpTool;
+use JoanFo\Mcp\Mcp\McpToolException;
 
 class ServerHandler extends Handler
 {
@@ -102,7 +102,7 @@ class ServerHandler extends Handler
                     'name' => $this->string('The new server name.'),
                 ], ['name']),
                 permission: SubuserPermission::SettingsRename,
-                handler: fn (array $arguments, McpContext $context) => $this->rename($arguments, $context),
+                handler: fn (array $arguments, McpContext $context) => $this->renameServer($arguments, $context),
             ),
 
             new McpTool(
@@ -251,7 +251,7 @@ class ServerHandler extends Handler
     }
 
     /** @return array<string, mixed> */
-    private function rename(array $arguments, McpContext $context): array
+    private function renameServer(array $arguments, McpContext $context): array
     {
         $name = $this->requiredString($arguments, 'name');
         $original = $context->server->name;

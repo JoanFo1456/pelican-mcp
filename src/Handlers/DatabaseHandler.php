@@ -1,6 +1,6 @@
 <?php
 
-namespace Joanfo\Mcp\Handlers;
+namespace JoanFo\Mcp\Handlers;
 
 use App\Enums\SubuserPermission;
 use App\Facades\Activity;
@@ -8,9 +8,9 @@ use App\Models\Database;
 use App\Services\Databases\DatabaseManagementService;
 use App\Services\Databases\DeployServerDatabaseService;
 use Exception;
-use Joanfo\Mcp\Mcp\McpContext;
-use Joanfo\Mcp\Mcp\McpTool;
-use Joanfo\Mcp\Mcp\McpToolException;
+use JoanFo\Mcp\Mcp\McpContext;
+use JoanFo\Mcp\Mcp\McpTool;
+use JoanFo\Mcp\Mcp\McpToolException;
 
 class DatabaseHandler extends Handler
 {

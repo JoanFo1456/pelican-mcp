@@ -1,10 +1,10 @@
 <?php
 
-namespace Joanfo\Mcp\Handlers;
+namespace JoanFo\Mcp\Handlers;
 
 use Illuminate\Support\Arr;
-use Joanfo\Mcp\Mcp\McpTool;
-use Joanfo\Mcp\Mcp\McpToolException;
+use JoanFo\Mcp\Mcp\McpTool;
+use JoanFo\Mcp\Mcp\McpToolException;
 
 abstract class Handler
 {

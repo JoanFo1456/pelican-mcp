@@ -1,14 +1,14 @@
 <?php
 
-namespace Joanfo\Mcp\Handlers;
+namespace JoanFo\Mcp\Handlers;
 
 use App\Enums\SubuserPermission;
 use App\Facades\Activity;
 use App\Repositories\Daemon\DaemonFileRepository;
 use Exception;
-use Joanfo\Mcp\Mcp\McpContext;
-use Joanfo\Mcp\Mcp\McpTool;
-use Joanfo\Mcp\Mcp\McpToolException;
+use JoanFo\Mcp\Mcp\McpContext;
+use JoanFo\Mcp\Mcp\McpTool;
+use JoanFo\Mcp\Mcp\McpToolException;
 
 class FileHandler extends Handler
 {
@@ -87,7 +87,7 @@ class FileHandler extends Handler
                     'path' => $this->string('Absolute path of the file or directory to copy.'),
                 ], ['path']),
                 permission: SubuserPermission::FileCreate,
-                handler: fn (array $arguments, McpContext $context) => $this->copy($arguments, $context),
+                handler: fn (array $arguments, McpContext $context) => $this->copyEntry($arguments, $context),
             ),
 
             new McpTool(
@@ -111,7 +111,7 @@ class FileHandler extends Handler
                     ],
                 ], ['files']),
                 permission: SubuserPermission::FileUpdate,
-                handler: fn (array $arguments, McpContext $context) => $this->rename($arguments, $context),
+                handler: fn (array $arguments, McpContext $context) => $this->renameEntries($arguments, $context),
             ),
 
             new McpTool(
@@ -135,7 +135,7 @@ class FileHandler extends Handler
                     ],
                 ], ['files']),
                 permission: SubuserPermission::FileUpdate,
-                handler: fn (array $arguments, McpContext $context) => $this->chmod($arguments, $context),
+                handler: fn (array $arguments, McpContext $context) => $this->changeMode($arguments, $context),
             ),
 
             new McpTool(
@@ -264,7 +264,7 @@ class FileHandler extends Handler
     }
 
     /** @return array<string, mixed> */
-    private function copy(array $arguments, McpContext $context): array
+    private function copyEntry(array $arguments, McpContext $context): array
     {
         $path = $this->requiredString($arguments, 'path');
 
@@ -276,7 +276,7 @@ class FileHandler extends Handler
     }
 
     /** @return array<string, mixed> */
-    private function rename(array $arguments, McpContext $context): array
+    private function renameEntries(array $arguments, McpContext $context): array
     {
         $root = $this->optionalString($arguments, 'root', '/') ?: '/';
         $files = $this->pairs($arguments, 'files', ['from', 'to']);
@@ -291,7 +291,7 @@ class FileHandler extends Handler
     }
 
     /** @return array<string, mixed> */
-    private function chmod(array $arguments, McpContext $context): array
+    private function changeMode(array $arguments, McpContext $context): array
     {
         $root = $this->optionalString($arguments, 'root', '/') ?: '/';
         $files = $this->pairs($arguments, 'files', ['file', 'mode']);

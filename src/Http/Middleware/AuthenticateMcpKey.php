@@ -1,6 +1,6 @@
 <?php
 
-namespace Joanfo\Mcp\Http\Middleware;
+namespace JoanFo\Mcp\Http\Middleware;
 
 use App\Facades\LogTarget;
 use App\Models\Server;
@@ -9,10 +9,10 @@ use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Joanfo\Mcp\Mcp\McpContext;
-use Joanfo\Mcp\Models\McpKey;
-use Joanfo\Mcp\Models\McpServerSetting;
-use Joanfo\Mcp\Services\McpKeyService;
+use JoanFo\Mcp\Mcp\McpContext;
+use JoanFo\Mcp\Models\McpKey;
+use JoanFo\Mcp\Models\McpServerSetting;
+use JoanFo\Mcp\Services\McpKeyService;
 use Symfony\Component\HttpFoundation\Response;
 
 /**

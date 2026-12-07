@@ -1,11 +1,11 @@
 <?php
 
-namespace Joanfo\Mcp\Services;
+namespace JoanFo\Mcp\Services;
 
 use App\Models\Server;
 use App\Models\User;
 use Illuminate\Support\Str;
-use Joanfo\Mcp\Models\McpKey;
+use JoanFo\Mcp\Models\McpKey;
 
 class McpKeyService
 {

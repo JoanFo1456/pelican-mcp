@@ -1,13 +1,13 @@
 {
     "id": "mcp",
     "name": "AI Server Control (MCP)",
-    "author": "Joanfo",
-    "version": "1.0.1",
+    "author": "JoanFo",
+    "version": "1.1.0",
     "description": "Let AI assistants like ChatGPT, Claude and Gemini manage a game server using MCP",
     "category": "plugin",
     "url": null,
     "update_url": null,
-    "namespace": "Joanfo\\Mcp",
+    "namespace": "JoanFo\\Mcp",
     "class": "McpPlugin",
     "panels": [
         "admin",

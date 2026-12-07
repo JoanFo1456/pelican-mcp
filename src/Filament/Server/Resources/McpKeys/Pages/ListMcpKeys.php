@@ -1,6 +1,6 @@
 <?php
 
-namespace Joanfo\Mcp\Filament\Server\Resources\McpKeys\Pages;
+namespace JoanFo\Mcp\Filament\Server\Resources\McpKeys\Pages;
 
 use App\Models\Server;
 use App\Traits\Filament\CanCustomizeHeaderActions;
@@ -9,7 +9,7 @@ use Filament\Facades\Filament;
 use Filament\Resources\Pages\ListRecords;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\HtmlString;
-use Joanfo\Mcp\Filament\Server\Resources\McpKeys\McpKeyResource;
+use JoanFo\Mcp\Filament\Server\Resources\McpKeys\McpKeyResource;
 
 class ListMcpKeys extends ListRecords
 {

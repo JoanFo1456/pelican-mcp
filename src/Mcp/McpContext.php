@@ -1,11 +1,11 @@
 <?php
 
-namespace Joanfo\Mcp\Mcp;
+namespace JoanFo\Mcp\Mcp;
 
 use App\Enums\SubuserPermission;
 use App\Models\Server;
 use App\Models\User;
-use Joanfo\Mcp\Models\McpKey;
+use JoanFo\Mcp\Models\McpKey;
 
 /**
  * Everything a tool needs to know about the caller: which key was used, which
