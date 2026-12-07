@@ -3,6 +3,7 @@
 namespace JoanFo\Mcp\Handlers;
 
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Validator;
 use JoanFo\Mcp\Mcp\McpTool;
 use JoanFo\Mcp\Mcp\McpToolException;
 
@@ -57,6 +58,21 @@ abstract class Handler
     protected function stringArray(string $description): array
     {
         return ['type' => 'array', 'description' => $description, 'items' => ['type' => 'string']];
+    }
+
+    /**
+     * Applies the panel's own validation rules, reporting the first failure.
+     *
+     * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>  $rules
+     */
+    protected function validate(array $data, array $rules): void
+    {
+        $validator = Validator::make($data, $rules);
+
+        if ($validator->fails()) {
+            throw new McpToolException((string) $validator->errors()->first());
+        }
     }
 
     /**

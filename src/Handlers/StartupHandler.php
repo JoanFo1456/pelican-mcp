@@ -143,16 +143,24 @@ class StartupHandler extends Handler
         $server = $context->server;
         $available = array_values($server->egg->docker_images ?? []);
 
+        // Like the panel's startup page: an image an admin set outside the egg's
+        // list is pinned and can only be changed by an admin.
+        if (!in_array($server->image, $available, true)) {
+            throw new McpToolException('The Docker image of this server was set by an administrator and cannot be changed here.');
+        }
+
         if (!in_array($image, $available, true)) {
             throw new McpToolException('That image is not offered by this egg. Available images: ' . implode(', ', $available));
         }
 
         $original = $server->image;
-        $server->update(['image' => $image]);
+        $server->forceFill(['image' => $image])->saveOrFail();
 
-        Activity::event('server:startup.image')
-            ->property(['old' => $original, 'new' => $image])
-            ->log();
+        if ($original !== $image) {
+            Activity::event('server:startup.image')
+                ->property(['old' => $original, 'new' => $image])
+                ->log();
+        }
 
         return ['docker_image' => $image];
     }

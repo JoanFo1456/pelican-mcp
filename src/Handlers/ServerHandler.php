@@ -261,14 +261,17 @@ class ServerHandler extends Handler
      */
     private function renameServer(array $arguments, McpContext $context): array
     {
-        $name = $this->requiredString($arguments, 'name');
+        $name = trim($this->requiredString($arguments, 'name'));
+        $this->validate(['name' => $name], ['name' => Server::$validationRules['name']]);
+
         $original = $context->server->name;
+        $context->server->forceFill(['name' => $name])->saveOrFail();
 
-        $context->server->update(['name' => $name]);
-
-        Activity::event('server:settings.rename')
-            ->property(['old' => $original, 'new' => $name])
-            ->log();
+        if ($original !== $name) {
+            Activity::event('server:settings.rename')
+                ->property(['old' => $original, 'new' => $name])
+                ->log();
+        }
 
         return ['name' => $name];
     }
@@ -279,14 +282,21 @@ class ServerHandler extends Handler
      */
     private function describe(array $arguments, McpContext $context): array
     {
+        if (!config('panel.editable_server_descriptions')) {
+            throw new McpToolException('Server descriptions cannot be edited on this panel.');
+        }
+
         $description = $this->optionalString($arguments, 'description', '') ?? '';
+        $this->validate(['description' => $description], ['description' => Server::$validationRules['description']]);
+
         $original = $context->server->description;
+        $context->server->forceFill(['description' => $description])->saveOrFail();
 
-        $context->server->update(['description' => $description]);
-
-        Activity::event('server:settings.description')
-            ->property(['old' => $original, 'new' => $description])
-            ->log();
+        if ($original !== $description) {
+            Activity::event('server:settings.description')
+                ->property(['old' => $original, 'new' => $description])
+                ->log();
+        }
 
         return ['description' => $description];
     }
@@ -330,7 +340,7 @@ class ServerHandler extends Handler
             ->limit($limit);
 
         if ($event) {
-            $query->where('activity_logs.event', 'like', '%' . $event . '%');
+            $query->where('activity_logs.event', 'like', '%' . addcslashes($event, '%_\\') . '%');
         }
 
         /** @var Collection<int, ActivityLog> $logs */
@@ -340,7 +350,8 @@ class ServerHandler extends Handler
             'event' => $log->event,
             'timestamp' => $log->timestamp?->toIso8601String(),
             'actor' => $log->actor instanceof User ? $log->actor->username : 'system',
-            'ip' => $log->ip,
+            // Same rule as the panel: IPs only for users allowed to see them.
+            'ip' => $log->getIp(),
             'properties' => $log->properties,
         ])->all();
 

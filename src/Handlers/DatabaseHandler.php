@@ -181,9 +181,11 @@ class DatabaseHandler extends Handler
     {
         $name = $this->requiredString($arguments, 'name');
 
+        // Exact names only: either the full name or the part after the panel's
+        // "s<server id>_" prefix.
         /** @var Database|null $database */
         $database = $context->server->databases()
-            ->where(fn ($query) => $query->where('database', $name)->orWhere('database', 'like', '%_' . $name))
+            ->whereIn('database', [$name, 's' . $context->server->id . '_' . $name])
             ->first();
 
         if (!$database) {
