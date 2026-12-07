@@ -6,6 +6,8 @@ use App\Models\Server;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Str;
 use JoanFo\Mcp\Mcp\ToolRegistry;
 use JoanFo\Mcp\Models\McpKey;
@@ -79,7 +81,7 @@ class OAuthService
      *
      * @throws OAuthException
      */
-    public function register(array $metadata): McpOAuthClient
+    public function register(array $metadata, ?string $ip = null): McpOAuthClient
     {
         $uris = $metadata['redirect_uris'] ?? null;
 
@@ -100,6 +102,13 @@ class OAuthService
 
         $this->prune();
 
+        // Caps never refuse a newcomer while unused registrations exist: the
+        // oldest of them makes room, so one address cannot lock everyone out.
+        $unused = fn () => McpOAuthClient::query()->whereNull('last_used_at')->whereDoesntHave('keys')->oldest('id');
+
+        $this->evict($unused()->where('registered_ip', $ip), (int) config('mcp.oauth.max_unused_clients_per_ip', 20));
+        $this->evict($unused(), (int) config('mcp.oauth.max_clients', 1000), McpOAuthClient::query()->count());
+
         if (McpOAuthClient::query()->count() >= (int) config('mcp.oauth.max_clients', 1000)) {
             throw new OAuthException('temporarily_unavailable', 'Too many registered clients, try again later.', 503);
         }
@@ -108,7 +117,22 @@ class OAuthService
             'client_id' => Str::random(40),
             'name' => $this->cleanName($metadata['client_name'] ?? null),
             'redirect_uris' => array_values(array_unique($uris)),
+            'registered_ip' => $ip,
         ]);
+    }
+
+    /**
+     * Deletes the oldest clients of the query until a new one fits under $cap.
+     *
+     * @param  Builder<McpOAuthClient>  $query
+     */
+    private function evict(Builder $query, int $cap, ?int $count = null): void
+    {
+        $excess = ($count ?? (clone $query)->count()) - $cap + 1;
+
+        if ($excess > 0) {
+            McpOAuthClient::query()->whereKey((clone $query)->limit($excess)->pluck('id'))->delete();
+        }
     }
 
     /** @return array<string, mixed> */
@@ -230,7 +254,8 @@ class OAuthService
             ...$request,
             'code_challenge' => (string) $challenge,
             'resource' => is_string($resource) ? $resource : null,
-            'scopes' => array_values(array_intersect($this->registry->scopes(), $requested ?: [])),
+            // Preselected on the consent page, so destructive ones stay unticked.
+            'scopes' => array_values(array_diff(array_intersect($this->registry->scopes(), $requested ?: []), $this->registry->destructiveScopes())),
         ];
     }
 
@@ -411,34 +436,71 @@ class OAuthService
 
         $hash = McpKeyService::hash($token);
 
-        // A rotated-out token coming back means two parties hold it: end the grant.
-        if ($key->previous_refresh_token !== null && hash_equals($key->previous_refresh_token, $hash)) {
-            $key->delete();
-
-            throw new OAuthException('invalid_grant', 'The refresh token was already used, the grant has been revoked.');
-        }
-
-        if ($key->refresh_token === null || !hash_equals($key->refresh_token, $hash) || $key->oauth_client_id !== $client->id) {
+        if ($key->oauth_client_id !== $client->id) {
             throw new OAuthException('invalid_grant', 'The refresh token is invalid.');
         }
 
-        if ($key->expires_at !== null && $key->expires_at->isPast()) {
-            $key->delete();
+        $isPrevious = $key->previous_refresh_token !== null && hash_equals($key->previous_refresh_token, $hash);
 
-            throw new OAuthException('invalid_grant', 'The grant has expired.');
+        if (!$isPrevious && ($key->refresh_token === null || !hash_equals($key->refresh_token, $hash))) {
+            throw new OAuthException('invalid_grant', 'The refresh token is invalid.');
         }
 
-        $tokens = $this->keys->rotate($key, $hash);
+        $user = $key->user;
+        $server = $key->server;
+
+        if ($key->expires_at?->isPast() || !$user || !$server || !$this->canConnect($user, $server)) {
+            $key->delete();
+
+            throw new OAuthException('invalid_grant', 'The grant has expired or the account lost MCP access to the server.');
+        }
+
+        // A parallel request that rotated this token moments ago left its result
+        // behind: hand out the same tokens instead of treating it as theft.
+        $cacheKey = 'mcp-oauth-rotation:' . $hash;
+        $grace = (int) config('mcp.oauth.refresh_grace', 30);
+        $tokens = $grace > 0 ? $this->rotationResult($cacheKey) : null;
 
         if ($tokens === null) {
-            $key->delete();
+            // A rotated-out token coming back after the grace window means two
+            // parties hold it.
+            if ($isPrevious) {
+                $key->delete();
 
-            throw new OAuthException('invalid_grant', 'The refresh token was already used, the grant has been revoked.');
+                throw new OAuthException('invalid_grant', 'The refresh token was already used, the grant has been revoked.');
+            }
+
+            $tokens = $this->keys->newTokensFor($key);
+
+            // The cache entry doubles as a lock: only the first request rotates.
+            if ($grace > 0 && !Cache::add($cacheKey, Crypt::encryptString((string) json_encode($tokens)), $grace)) {
+                $tokens = $this->rotationResult($cacheKey) ?? throw new OAuthException('invalid_grant', 'The refresh token is being rotated, try again.');
+            } elseif (!$this->keys->rotate($key, $hash, $tokens)) {
+                Cache::forget($cacheKey);
+                $key->delete();
+
+                throw new OAuthException('invalid_grant', 'The refresh token was already used, the grant has been revoked.');
+            } else {
+                $client->forceFill(['last_used_at' => now()])->saveQuietly();
+            }
         }
 
-        $client->forceFill(['last_used_at' => now()])->saveQuietly();
-
         return $this->tokenResponse($tokens['token'], $tokens['refresh_token'], $key->scopeList());
+    }
+
+    /** @return array{token: string, refresh_token: string}|null */
+    private function rotationResult(string $cacheKey): ?array
+    {
+        $cached = Cache::get($cacheKey);
+
+        if (!is_string($cached)) {
+            return null;
+        }
+
+        /** @var array{token: string, refresh_token: string} $tokens */
+        $tokens = json_decode(Crypt::decryptString($cached), true);
+
+        return $tokens;
     }
 
     /**

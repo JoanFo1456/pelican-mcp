@@ -88,4 +88,22 @@ class ToolRegistry
 
         return array_values(array_unique($scopes));
     }
+
+    /**
+     * Scopes that unlock at least one destructive tool.
+     *
+     * @return string[]
+     */
+    public function destructiveScopes(): array
+    {
+        $scopes = [];
+
+        foreach ($this->all() as $tool) {
+            if ($tool->destructive && $tool->permission !== null) {
+                $scopes[] = is_string($tool->permission) ? $tool->permission : $tool->permission->value;
+            }
+        }
+
+        return array_values(array_unique($scopes));
+    }
 }

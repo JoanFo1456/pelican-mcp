@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 use JoanFo\Mcp\Filament\Server\Resources\McpKeys\McpKeyResource;
+use JoanFo\Mcp\Mcp\ToolRegistry;
 use JoanFo\Mcp\Models\McpOAuthClient;
 use JoanFo\Mcp\Services\OAuthException;
 use JoanFo\Mcp\Services\OAuthService;
@@ -26,7 +27,10 @@ class OAuthConsentController
 
     private const MaxPending = 5;
 
-    public function __construct(private readonly OAuthService $oauth) {}
+    public function __construct(
+        private readonly OAuthService $oauth,
+        private readonly ToolRegistry $registry,
+    ) {}
 
     public function authorize(Request $request): Response|RedirectResponse
     {
@@ -93,6 +97,7 @@ class OAuthConsentController
             'scopes' => $server ? McpKeyResource::scopeOptions($server) : [],
             'descriptions' => $server ? McpKeyResource::scopeDescriptions($server) : [],
             'selected' => $pending['scopes'],
+            'destructive' => $this->registry->destructiveScopes(),
         ]);
     }
 

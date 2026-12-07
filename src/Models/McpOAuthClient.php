@@ -15,6 +15,7 @@ use Illuminate\Support\Carbon;
  * @property string $client_id
  * @property string $name
  * @property string[] $redirect_uris
+ * @property string|null $registered_ip
  * @property Carbon|null $last_used_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -29,6 +30,7 @@ class McpOAuthClient extends Model
         'client_id',
         'name',
         'redirect_uris',
+        'registered_ip',
         'last_used_at',
     ];
 

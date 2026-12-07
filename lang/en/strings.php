@@ -83,6 +83,7 @@ return [
         'change' => 'change',
         'permissions' => 'Allow the app to:',
         'revoke_hint' => 'You can disconnect the app at any time on the server\'s MCP page.',
+        'destructive' => '(can delete or overwrite data)',
         'allow' => 'Allow',
         'deny' => 'Deny',
         'expired' => 'This sign-in request expired or was already used. Start again from the app.',

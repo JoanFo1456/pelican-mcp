@@ -13,8 +13,11 @@ return new class extends Migration
             $table->string('client_id', 64)->unique();
             $table->string('name', 191);
             $table->json('redirect_uris');
+            $table->string('registered_ip', 45)->nullable();
             $table->timestamp('last_used_at')->nullable();
             $table->timestamps();
+
+            $table->index(['registered_ip', 'last_used_at']);
         });
 
         Schema::table('mcp_keys', function (Blueprint $table) {

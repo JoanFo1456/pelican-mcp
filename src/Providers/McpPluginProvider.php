@@ -7,6 +7,7 @@ use App\Filament\Admin\Resources\Servers\Pages\EditServer;
 use App\Http\Middleware\TrackUserSession;
 use App\Models\Server;
 use App\Models\Subuser;
+use App\Models\User;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -28,6 +29,7 @@ use JoanFo\Mcp\Http\Middleware\AuthenticateMcpKey;
 use JoanFo\Mcp\Mcp\ToolRegistry;
 use JoanFo\Mcp\Models\McpKey;
 use JoanFo\Mcp\Models\McpServerSetting;
+use JoanFo\Mcp\Services\McpKeyService;
 
 class McpPluginProvider extends ServiceProvider
 {
@@ -48,6 +50,34 @@ class McpPluginProvider extends ServiceProvider
     {
         $this->registerRoutes();
         $this->registerAdminTab();
+        $this->registerGrantRevocation();
+    }
+
+    /**
+     * Ends OAuth grants as soon as the access they were based on changes, rather
+     * than at the next refresh.
+     */
+    private function registerGrantRevocation(): void
+    {
+        Subuser::deleted(fn (Subuser $subuser) => McpKeyService::revokeGrants($subuser->user_id, $subuser->server_id));
+
+        Subuser::updated(function (Subuser $subuser) {
+            if ($subuser->wasChanged('permissions') && !in_array('mcp.create', (array) $subuser->permissions, true)) {
+                McpKeyService::revokeGrants($subuser->user_id, $subuser->server_id);
+            }
+        });
+
+        User::updated(function (User $user) {
+            if ($user->wasChanged('password')) {
+                McpKeyService::revokeGrants($user->id);
+            }
+        });
+
+        Server::updated(function (Server $server) {
+            if ($server->wasChanged('owner_id')) {
+                McpKeyService::revokeGrants((int) $server->getOriginal('owner_id'), $server->id);
+            }
+        });
     }
 
     private function registerRoutes(): void

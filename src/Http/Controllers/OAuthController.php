@@ -35,7 +35,7 @@ class OAuthController
         }
 
         try {
-            $client = $this->oauth->register($metadata);
+            $client = $this->oauth->register($metadata, $request->ip());
         } catch (OAuthException $exception) {
             return $exception->toResponse();
         }

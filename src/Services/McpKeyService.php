@@ -68,15 +68,23 @@ class McpKeyService
         return ['key' => $key, ...$tokens];
     }
 
+    /** @return array{token: string, refresh_token: string} */
+    public function newTokensFor(McpKey $key): array
+    {
+        return $this->newTokens($key->identifier);
+    }
+
     /**
      * Swaps both tokens of a grant, but only if the presented refresh token is
-     * still the current one. Returns null when another request rotated first.
+     * still the current one. Returns false when another request rotated first.
+     * Refreshing never extends a grant past grant_ttl after it was allowed.
      *
-     * @return array{token: string, refresh_token: string}|null
+     * @param  array{token: string, refresh_token: string}  $tokens
      */
-    public function rotate(McpKey $key, string $refreshHash): ?array
+    public function rotate(McpKey $key, string $refreshHash, array $tokens): bool
     {
-        $tokens = $this->newTokens($key->identifier);
+        $expiresAt = now()->addSeconds((int) config('mcp.oauth.refresh_ttl'));
+        $limit = ($key->created_at ?? now())->copy()->addSeconds((int) config('mcp.oauth.grant_ttl', 90 * 86400));
 
         $updated = McpKey::query()
             ->whereKey($key->id)
@@ -85,12 +93,25 @@ class McpKeyService
                 'token' => static::hash($tokens['token']),
                 'refresh_token' => static::hash($tokens['refresh_token']),
                 'previous_refresh_token' => $refreshHash,
-                'expires_at' => now()->addSeconds((int) config('mcp.oauth.refresh_ttl')),
-                'token_expires_at' => now()->addSeconds((int) config('mcp.oauth.access_ttl')),
+                'expires_at' => $expiresAt->min($limit),
+                'token_expires_at' => now()->addSeconds((int) config('mcp.oauth.access_ttl'))->min($limit),
                 'updated_at' => now(),
             ]);
 
-        return $updated === 1 ? $tokens : null;
+        return $updated === 1;
+    }
+
+    /**
+     * Ends the OAuth grants a user holds, on one server or on all of them. Used
+     * when their access, their mcp.create permission or their password changes.
+     */
+    public static function revokeGrants(int $userId, ?int $serverId = null): void
+    {
+        McpKey::query()
+            ->whereNotNull('oauth_client_id')
+            ->where('user_id', $userId)
+            ->when($serverId !== null, fn ($query) => $query->where('server_id', $serverId))
+            ->delete();
     }
 
     /**

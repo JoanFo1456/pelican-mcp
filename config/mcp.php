@@ -31,16 +31,23 @@ return [
         'path' => 'mcp/oauth',
 
         // Lifetimes in seconds. A grant ends when its refresh token goes unused
-        // for refresh_ttl.
+        // for refresh_ttl, and in any case grant_ttl after the user allowed it.
         'code_ttl' => 120,
         'access_ttl' => 3600,
         'refresh_ttl' => 30 * 86400,
+        'grant_ttl' => 90 * 86400,
 
-        // Registered clients that never got a grant are removed after this many
+        // A refresh token that was just rotated may be presented again for this
+        // many seconds (parallel requests) and gets the same new tokens back.
+        'refresh_grace' => 30,
+
+        // Registered clients that never got a code are removed after this many
         // seconds, clients whose grants are all gone after inactive_client_ttl.
-        'unused_client_ttl' => 7 * 86400,
+        // When a cap is reached the oldest unused registration makes room.
+        'unused_client_ttl' => 3600,
         'inactive_client_ttl' => 30 * 86400,
         'max_clients' => 1000,
+        'max_unused_clients_per_ip' => 20,
         'max_redirect_uris' => 10,
 
         // Requests per minute per IP address.

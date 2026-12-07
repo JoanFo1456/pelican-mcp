@@ -35,7 +35,7 @@
                     <li>
                         <label>
                             <input type="checkbox" name="scopes[]" value="{{ $scope }}" @checked(in_array($scope, $selected, true))>
-                            <span>{{ $label }}@isset($descriptions[$scope])<br><span class="muted">{{ $descriptions[$scope] }}</span>@endisset</span>
+                            <span>{{ $label }}@if (in_array($scope, $destructive, true)) <span class="warn">{{ trans('mcp::strings.oauth.destructive') }}</span>@endif @isset($descriptions[$scope])<br><span class="muted">{{ $descriptions[$scope] }}</span>@endisset</span>
                         </label>
                     </li>
                 @endforeach

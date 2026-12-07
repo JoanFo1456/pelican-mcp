@@ -14,7 +14,7 @@ Either way, every call is checked against your live permissions, the server's MC
 Good to know:
 
 - `APP_URL` is the OAuth issuer and must be the public HTTPS address of the panel. Behind a reverse proxy, set `TRUSTED_PROXIES` so rate limits see real client IPs.
-- Access tokens last an hour; a connection ends after 30 days without use. Reusing an old refresh token revokes the connection.
+- Access tokens last an hour; a connection ends after 30 days without use and after 90 days at most, or as soon as the user loses access, the `mcp.create` permission or changes their password. Reusing an old refresh token (after a 30 second grace period) revokes the connection.
 - Clients register themselves (RFC 7591). Redirect URIs must be HTTPS, loopback HTTP or an app scheme (see `oauth.custom_schemes` in `config/mcp.php`). Set `MCP_OAUTH_ENABLED=false` to turn sign-in off.
 
 ## License
