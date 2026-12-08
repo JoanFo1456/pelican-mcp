@@ -6,7 +6,7 @@
     "description": "Let AI assistants like ChatGPT, Claude and Gemini manage a game server using MCP",
     "category": "plugin",
     "url": null,
-    "update_url": null,
+    "update_url": "https://pelican.dev/plugins/mcp/update.json",
     "namespace": "JoanFo\\Mcp",
     "class": "McpPlugin",
     "panels": [
