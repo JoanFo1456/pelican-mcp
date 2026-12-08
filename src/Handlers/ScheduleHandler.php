@@ -8,6 +8,7 @@ use App\Models\Schedule;
 use App\Models\Task;
 use App\Services\Schedules\ProcessScheduleService;
 use Exception;
+use Illuminate\Database\Eloquent\Collection;
 use JoanFo\Mcp\Mcp\McpContext;
 use JoanFo\Mcp\Mcp\McpTool;
 use JoanFo\Mcp\Mcp\McpToolException;
@@ -88,14 +89,17 @@ class ScheduleHandler extends Handler
     /** @return array<string, mixed> */
     private function list(McpContext $context): array
     {
-        $schedules = $context->server->schedules()->get()
-            ->map(fn (Schedule $schedule) => $this->present($schedule))
-            ->all();
+        /** @var Collection<int, Schedule> $schedules */
+        $schedules = $context->server->schedules()->get();
+        $schedules = $schedules->map(fn (Schedule $schedule) => $this->present($schedule))->all();
 
         return ['schedules' => $schedules];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function create(array $arguments, McpContext $context): array
     {
         $schedule = Schedule::query()->create([
@@ -126,7 +130,10 @@ class ScheduleHandler extends Handler
         return $this->present($schedule->refresh());
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function setActive(array $arguments, McpContext $context): array
     {
         $schedule = $this->findSchedule($arguments, $context);
@@ -142,7 +149,10 @@ class ScheduleHandler extends Handler
         return $this->present($schedule->refresh());
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function runNow(array $arguments, McpContext $context): array
     {
         $schedule = $this->findSchedule($arguments, $context);
@@ -165,7 +175,10 @@ class ScheduleHandler extends Handler
         return ['name' => $schedule->name, 'triggered' => true];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function delete(array $arguments, McpContext $context): array
     {
         $schedule = $this->findSchedule($arguments, $context);
@@ -180,6 +193,7 @@ class ScheduleHandler extends Handler
         return ['name' => $name, 'deleted' => true];
     }
 
+    /** @param  array<string, mixed>  $arguments */
     private function findSchedule(array $arguments, McpContext $context): Schedule
     {
         $name = $this->requiredString($arguments, 'name');

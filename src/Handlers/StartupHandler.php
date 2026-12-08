@@ -84,7 +84,10 @@ class StartupHandler extends Handler
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function setVariable(array $arguments, McpContext $context): array
     {
         $key = $this->requiredString($arguments, 'key');
@@ -130,7 +133,10 @@ class StartupHandler extends Handler
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function setImage(array $arguments, McpContext $context): array
     {
         $image = $this->requiredString($arguments, 'image');

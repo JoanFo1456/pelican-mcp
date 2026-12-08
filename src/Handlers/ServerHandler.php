@@ -6,10 +6,12 @@ use App\Enums\SubuserPermission;
 use App\Facades\Activity;
 use App\Models\ActivityLog;
 use App\Models\Server;
+use App\Models\User;
 use App\Repositories\Daemon\DaemonServerRepository;
 use App\Services\Servers\ReinstallServerService;
 use App\Services\Servers\StartupCommandService;
 use Exception;
+use Illuminate\Database\Eloquent\Collection;
 use JoanFo\Mcp\Mcp\McpContext;
 use JoanFo\Mcp\Mcp\McpTool;
 use JoanFo\Mcp\Mcp\McpToolException;
@@ -208,7 +210,10 @@ class ServerHandler extends Handler
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function command(array $arguments, McpContext $context): array
     {
         $command = $this->requiredString($arguments, 'command');
@@ -250,7 +255,10 @@ class ServerHandler extends Handler
         return ['signal' => $signal, 'sent' => true];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function renameServer(array $arguments, McpContext $context): array
     {
         $name = $this->requiredString($arguments, 'name');
@@ -265,7 +273,10 @@ class ServerHandler extends Handler
         return ['name' => $name];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function describe(array $arguments, McpContext $context): array
     {
         $description = $this->optionalString($arguments, 'description', '') ?? '';
@@ -280,7 +291,10 @@ class ServerHandler extends Handler
         return ['description' => $description];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function reinstall(array $arguments, McpContext $context): array
     {
         if (!$this->boolArgument($arguments, 'confirm')) {
@@ -300,7 +314,10 @@ class ServerHandler extends Handler
         return ['reinstalling' => true];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function activity(array $arguments, McpContext $context): array
     {
         $limit = min(max($this->intArgument($arguments, 'limit', 25) ?? 25, 1), 100);
@@ -316,10 +333,13 @@ class ServerHandler extends Handler
             $query->where('activity_logs.event', 'like', '%' . $event . '%');
         }
 
-        $entries = $query->get()->map(fn (ActivityLog $log) => [
+        /** @var Collection<int, ActivityLog> $logs */
+        $logs = $query->get();
+
+        $entries = $logs->map(fn (ActivityLog $log) => [
             'event' => $log->event,
             'timestamp' => $log->timestamp?->toIso8601String(),
-            'actor' => $log->actor?->username ?? 'system',
+            'actor' => $log->actor instanceof User ? $log->actor->username : 'system',
             'ip' => $log->ip,
             'properties' => $log->properties,
         ])->all();

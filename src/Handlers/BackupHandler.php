@@ -104,7 +104,10 @@ class BackupHandler extends Handler
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function list(array $arguments, McpContext $context): array
     {
         $limit = min(max($this->intArgument($arguments, 'limit', 25) ?? 25, 1), 100);
@@ -123,7 +126,10 @@ class BackupHandler extends Handler
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function create(array $arguments, McpContext $context): array
     {
         $server = $context->server;
@@ -161,7 +167,10 @@ class BackupHandler extends Handler
         return $this->present($backup);
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function toggleLock(array $arguments, McpContext $context): array
     {
         $backup = $this->findBackup($arguments, $context);
@@ -174,7 +183,10 @@ class BackupHandler extends Handler
         return $this->present($backup->refresh());
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function downloadUrl(array $arguments, McpContext $context): array
     {
         $backup = $this->findBackup($arguments, $context);
@@ -190,7 +202,10 @@ class BackupHandler extends Handler
         return ['uuid' => $backup->uuid, 'name' => $backup->name, 'url' => $url];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function restore(array $arguments, McpContext $context): array
     {
         if (!$this->boolArgument($arguments, 'confirm')) {
@@ -228,7 +243,10 @@ class BackupHandler extends Handler
         return ['uuid' => $backup->uuid, 'restoring' => true, 'truncate' => $truncate];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function delete(array $arguments, McpContext $context): array
     {
         $backup = $this->findBackup($arguments, $context);
@@ -251,6 +269,7 @@ class BackupHandler extends Handler
         return ['uuid' => $backup->uuid, 'deleted' => true];
     }
 
+    /** @param  array<string, mixed>  $arguments */
     private function findBackup(array $arguments, McpContext $context): Backup
     {
         $uuid = $this->requiredString($arguments, 'uuid');

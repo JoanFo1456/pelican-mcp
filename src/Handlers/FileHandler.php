@@ -192,7 +192,10 @@ class FileHandler extends Handler
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function list(array $arguments, McpContext $context): array
     {
         $path = $this->optionalString($arguments, 'path', '/') ?: '/';
@@ -202,7 +205,10 @@ class FileHandler extends Handler
         return ['path' => $path, 'entries' => $contents];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function search(array $arguments, McpContext $context): array
     {
         $query = $this->requiredString($arguments, 'query');
@@ -218,7 +224,10 @@ class FileHandler extends Handler
         return ['query' => $query, 'path' => $path, 'results' => $results];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function read(array $arguments, McpContext $context): array
     {
         $path = $this->requiredString($arguments, 'path');
@@ -235,7 +244,10 @@ class FileHandler extends Handler
         return ['path' => $path, 'content' => $content, 'bytes' => strlen($content)];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function write(array $arguments, McpContext $context): array
     {
         $path = $this->requiredString($arguments, 'path');
@@ -248,7 +260,10 @@ class FileHandler extends Handler
         return ['path' => $path, 'bytes' => strlen($content)];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function createDirectory(array $arguments, McpContext $context): array
     {
         $path = $this->optionalString($arguments, 'path', '/') ?: '/';
@@ -263,7 +278,10 @@ class FileHandler extends Handler
         return ['path' => rtrim($path, '/') . '/' . $name];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function copyEntry(array $arguments, McpContext $context): array
     {
         $path = $this->requiredString($arguments, 'path');
@@ -275,7 +293,10 @@ class FileHandler extends Handler
         return ['copied' => $path];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function renameEntries(array $arguments, McpContext $context): array
     {
         $root = $this->optionalString($arguments, 'root', '/') ?: '/';
@@ -290,7 +311,10 @@ class FileHandler extends Handler
         return ['root' => $root, 'renamed' => count($files)];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function changeMode(array $arguments, McpContext $context): array
     {
         $root = $this->optionalString($arguments, 'root', '/') ?: '/';
@@ -305,7 +329,10 @@ class FileHandler extends Handler
         return ['root' => $root, 'changed' => count($files)];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function delete(array $arguments, McpContext $context): array
     {
         $root = $this->optionalString($arguments, 'root', '/') ?: '/';
@@ -320,7 +347,10 @@ class FileHandler extends Handler
         return ['root' => $root, 'deleted' => $files];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function compress(array $arguments, McpContext $context): array
     {
         $root = $this->optionalString($arguments, 'root', '/') ?: '/';
@@ -337,7 +367,10 @@ class FileHandler extends Handler
         return ['root' => $root, 'archive' => $file];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function decompress(array $arguments, McpContext $context): array
     {
         $root = $this->optionalString($arguments, 'root', '/') ?: '/';
@@ -352,7 +385,10 @@ class FileHandler extends Handler
         return ['root' => $root, 'file' => $file];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function pull(array $arguments, McpContext $context): array
     {
         $url = $this->requiredString($arguments, 'url');

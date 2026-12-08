@@ -21,4 +21,35 @@ return [
 
     // How often last_used_at is written back to the database, in seconds.
     'last_used_throttle' => 60,
+
+    // OAuth sign-in for AI apps (ChatGPT, Claude, Gemini, ...). The panel acts as
+    // the authorization server; APP_URL is the issuer.
+    'oauth' => [
+        'enabled' => env('MCP_OAUTH_ENABLED', true),
+
+        // Path prefix of the authorize, token, register and revoke endpoints.
+        'path' => 'mcp/oauth',
+
+        // Lifetimes in seconds. A grant ends when its refresh token goes unused
+        // for refresh_ttl.
+        'code_ttl' => 120,
+        'access_ttl' => 3600,
+        'refresh_ttl' => 30 * 86400,
+
+        // Registered clients that never got a grant are removed after this many
+        // seconds, clients whose grants are all gone after inactive_client_ttl.
+        'unused_client_ttl' => 7 * 86400,
+        'inactive_client_ttl' => 30 * 86400,
+        'max_clients' => 1000,
+        'max_redirect_uris' => 10,
+
+        // Requests per minute per IP address.
+        'register_rate' => 10,
+        'token_rate' => 60,
+        'authorize_rate' => 60,
+
+        // App URL schemes accepted as redirect URIs besides https and loopback
+        // http. Reverse domain schemes such as com.example.app are always allowed.
+        'custom_schemes' => ['cursor', 'vscode', 'vscode-insiders', 'windsurf'],
+    ],
 ];

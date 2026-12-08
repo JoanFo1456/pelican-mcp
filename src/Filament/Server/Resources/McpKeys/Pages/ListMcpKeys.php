@@ -35,6 +35,7 @@ class ListMcpKeys extends ListRecords
 
         return new HtmlString(sprintf(
             '<p class="mb-3">%s</p>'
+            . (config('mcp.oauth.enabled') ? '<p class="mb-3">' . e(trans('mcp::strings.oauth.connection_help')) . '</p>' : '')
             . '<dl class="grid gap-1 text-sm sm:grid-cols-[10rem_1fr]">'
             . '<dt class="opacity-70">%s</dt><dd><code class="select-all break-all">%s</code></dd>'
             . '<dt class="opacity-70">%s</dt><dd>%s</dd>'

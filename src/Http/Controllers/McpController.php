@@ -69,6 +69,7 @@ class McpController
         return new Response('', Response::HTTP_NO_CONTENT);
     }
 
+    /** @param  array<mixed>  $data */
     private function json(array $data, McpContext $context, int $status = 200): JsonResponse
     {
         return $this->withHeaders(new JsonResponse($data, $status), $context);

@@ -8,6 +8,7 @@ use App\Models\Database;
 use App\Services\Databases\DatabaseManagementService;
 use App\Services\Databases\DeployServerDatabaseService;
 use Exception;
+use Illuminate\Database\Eloquent\Collection;
 use JoanFo\Mcp\Mcp\McpContext;
 use JoanFo\Mcp\Mcp\McpTool;
 use JoanFo\Mcp\Mcp\McpToolException;
@@ -73,15 +74,18 @@ class DatabaseHandler extends Handler
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function list(array $arguments, McpContext $context): array
     {
         $withPasswords = $this->boolArgument($arguments, 'include_passwords')
             && $context->allows(SubuserPermission::DatabaseViewPassword);
 
-        $databases = $context->server->databases()->with('host')->get()
-            ->map(fn (Database $database) => $this->present($database, $withPasswords))
-            ->all();
+        /** @var Collection<int, Database> $databases */
+        $databases = $context->server->databases()->with('host')->get();
+        $databases = $databases->map(fn (Database $database) => $this->present($database, $withPasswords))->all();
 
         return [
             'databases' => $databases,
@@ -90,7 +94,10 @@ class DatabaseHandler extends Handler
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function create(array $arguments, McpContext $context): array
     {
         $name = $this->requiredString($arguments, 'name');
@@ -122,7 +129,10 @@ class DatabaseHandler extends Handler
         return $this->present($database->refresh()->load('host'), $context->allows(SubuserPermission::DatabaseViewPassword));
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function rotate(array $arguments, McpContext $context): array
     {
         $database = $this->findDatabase($arguments, $context);
@@ -139,7 +149,10 @@ class DatabaseHandler extends Handler
         return $this->present($database->refresh()->load('host'), true);
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function delete(array $arguments, McpContext $context): array
     {
         if (!$this->boolArgument($arguments, 'confirm')) {
@@ -163,6 +176,7 @@ class DatabaseHandler extends Handler
         return ['name' => $name, 'deleted' => true];
     }
 
+    /** @param  array<string, mixed>  $arguments */
     private function findDatabase(array $arguments, McpContext $context): Database
     {
         $name = $this->requiredString($arguments, 'name');

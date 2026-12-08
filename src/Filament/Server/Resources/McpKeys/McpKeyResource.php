@@ -82,6 +82,11 @@ class McpKeyResource extends Resource
                     ->label(trans('mcp::strings.table.name'))
                     ->searchable()
                     ->sortable(),
+                TextColumn::make('type')
+                    ->label(trans('mcp::strings.oauth.type'))
+                    ->badge()
+                    ->state(fn (McpKey $record) => $record->isOAuth() ? trans('mcp::strings.oauth.type_oauth') : trans('mcp::strings.oauth.type_key'))
+                    ->color(fn (McpKey $record) => $record->isOAuth() ? 'info' : 'gray'),
                 TextColumn::make('identifier')
                     ->label(trans('mcp::strings.table.identifier'))
                     ->badge()
@@ -214,7 +219,7 @@ class McpKeyResource extends Resource
     {
         $options = [];
 
-        foreach (static::grantableScopes($server) as $scope) {
+        foreach (self::grantableScopes($server) as $scope) {
             [$group, $permission] = explode('.', $scope, 2);
 
             $options[$scope] = str($group)->headline() . ': ' . str($permission)->replace('-', ' ')->headline();
@@ -228,7 +233,7 @@ class McpKeyResource extends Resource
     {
         $descriptions = [];
 
-        foreach (static::grantableScopes($server) as $scope) {
+        foreach (self::grantableScopes($server) as $scope) {
             [$group, $permission] = explode('.', $scope, 2);
 
             $key = 'server/user.permissions.' . $group . '_' . str($permission)->replace('-', '_');
@@ -256,7 +261,7 @@ class McpKeyResource extends Resource
 
     public static function endpoint(): string
     {
-        return rtrim((string) config('app.url'), '/') . '/' . trim((string) config('mcp.path', 'api/mcp'), '/');
+        return McpKeyService::endpoint();
     }
 
     /** @return array<string, PageRegistration> */

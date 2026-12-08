@@ -83,7 +83,10 @@ class NetworkHandler extends Handler
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function setPrimary(array $arguments, McpContext $context): array
     {
         $allocation = $this->findAllocation($arguments, $context);
@@ -98,7 +101,10 @@ class NetworkHandler extends Handler
         return ['ip' => $allocation->ip, 'port' => $allocation->port, 'is_primary' => true];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
     private function setNote(array $arguments, McpContext $context): array
     {
         $allocation = $this->findAllocation($arguments, $context);
@@ -136,6 +142,7 @@ class NetworkHandler extends Handler
         ];
     }
 
+    /** @param  array<string, mixed>  $arguments */
     private function findAllocation(array $arguments, McpContext $context): Allocation
     {
         $port = $this->intArgument($arguments, 'port');

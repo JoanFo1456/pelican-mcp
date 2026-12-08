@@ -4,17 +4,26 @@ namespace JoanFo\Mcp\Providers;
 
 use App\Enums\TabPosition;
 use App\Filament\Admin\Resources\Servers\Pages\EditServer;
+use App\Http\Middleware\TrackUserSession;
 use App\Models\Server;
 use App\Models\Subuser;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Text;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Session\Middleware\AuthenticateSession;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\ServiceProvider;
 use JoanFo\Mcp\Filament\Server\Resources\McpKeys\McpKeyResource;
 use JoanFo\Mcp\Http\Controllers\McpController;
+use JoanFo\Mcp\Http\Controllers\OAuthConsentController;
+use JoanFo\Mcp\Http\Controllers\OAuthController;
+use JoanFo\Mcp\Http\Middleware\AllowCors;
 use JoanFo\Mcp\Http\Middleware\AuthenticateMcpKey;
 use JoanFo\Mcp\Mcp\ToolRegistry;
 use JoanFo\Mcp\Models\McpKey;
@@ -46,11 +55,46 @@ class McpPluginProvider extends ServiceProvider
         $path = trim((string) config('mcp.path', 'api/mcp'), '/');
 
         Route::prefix($path)
-            ->middleware([AuthenticateMcpKey::class])
+            ->middleware([AllowCors::class, AuthenticateMcpKey::class])
             ->group(function () {
                 Route::post('/', [McpController::class, 'handle'])->name('mcp.rpc');
                 Route::get('/', [McpController::class, 'stream'])->name('mcp.stream');
                 Route::delete('/', [McpController::class, 'end'])->name('mcp.end');
+            });
+
+        if (config('mcp.oauth.enabled')) {
+            $this->registerOAuthRoutes($path, trim((string) config('mcp.oauth.path', 'mcp/oauth'), '/'));
+        }
+    }
+
+    private function registerOAuthRoutes(string $path, string $oauth): void
+    {
+        foreach (['register', 'token', 'authorize'] as $name) {
+            RateLimiter::for("mcp-oauth-$name", fn (Request $request) => Limit::perMinute((int) config("mcp.oauth.{$name}_rate", 60))->by($request->ip()));
+        }
+
+        Route::middleware(AllowCors::class)->group(function () use ($path, $oauth) {
+            // Preflight requests for every route a browser based client may call.
+            foreach ([$path, "$oauth/register", "$oauth/token", "$oauth/revoke"] as $uri) {
+                Route::options($uri, fn () => new Response('', Response::HTTP_NO_CONTENT));
+            }
+
+            Route::get('.well-known/oauth-protected-resource/' . $path, [OAuthController::class, 'resourceMetadata'])->name('mcp.oauth.resource');
+            Route::get('.well-known/oauth-protected-resource', [OAuthController::class, 'resourceMetadata']);
+            Route::get('.well-known/oauth-authorization-server', [OAuthController::class, 'serverMetadata'])->name('mcp.oauth.metadata');
+            // Clients fall back to OpenID discovery, the only form reachable when APP_URL has a path.
+            Route::get('.well-known/openid-configuration', [OAuthController::class, 'serverMetadata']);
+
+            Route::post("$oauth/register", [OAuthController::class, 'register'])->middleware('throttle:mcp-oauth-register')->name('mcp.oauth.register');
+            Route::post("$oauth/token", [OAuthController::class, 'token'])->middleware('throttle:mcp-oauth-token')->name('mcp.oauth.token');
+            Route::post("$oauth/revoke", [OAuthController::class, 'revoke'])->middleware('throttle:mcp-oauth-token')->name('mcp.oauth.revoke');
+        });
+
+        Route::middleware(['web', AuthenticateSession::class, TrackUserSession::class . ':web', 'throttle:mcp-oauth-authorize'])
+            ->group(function () use ($oauth) {
+                Route::get("$oauth/authorize", [OAuthConsentController::class, 'authorize'])->name('mcp.oauth.authorize');
+                Route::get("$oauth/consent", [OAuthConsentController::class, 'show'])->name('mcp.oauth.consent');
+                Route::post("$oauth/consent", [OAuthConsentController::class, 'decide']);
             });
     }
 

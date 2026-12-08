@@ -26,7 +26,10 @@ abstract class Handler
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  string[]|null  $enum
+     * @return array<string, mixed>
+     */
     protected function string(string $description, ?array $enum = null): array
     {
         $property = ['type' => 'string', 'description' => $description];
