@@ -281,6 +281,7 @@ class OAuthService
         /** @var Collection<int, Server> $servers */
         $servers = $user->accessibleServers()
             ->whereIn('servers.id', $enabled)
+            ->distinct()
             ->orderBy('servers.name')
             ->limit(200)
             ->get();
